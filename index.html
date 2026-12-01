@@ -56,9 +56,12 @@
   /* ---------- Home layout (two columns, like the prototype) ---------- */
   .grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* Left column ("Spent this week") is wider than the right (budget + Add expense),
+       so descriptions and amounts fit on one line more often */
+    grid-template-columns: 1.4fr 1fr;
     gap: 12px;
   }
+  .grid > * { min-width: 0; }   /* columns keep their widths, whatever is typed inside */
   .spent-card { grid-row: span 2; display: flex; flex-direction: column; }
   /* The list area fills whatever space is left in the box. The list itself is
      "absolutely positioned" inside it, so adding expenses never makes the box
@@ -68,12 +71,22 @@
     list-style: none; margin: 0; padding: 0 12px 0 0;   /* room on the right for the slider */
     position: absolute; inset: 0; overflow-y: auto;
   }
-  .expense-list li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
-  .expense-list .desc { overflow-wrap: anywhere; }
+  /* Each expense row: description on the left, amount on the right.
+     Descriptions wrap only BETWEEN words. If a word won't fit beside the
+     amount, the amount moves down a line instead of the word being split. */
+  .expense-list li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; padding: 2px 0; }
+  .expense-list .desc {
+    flex: 1 1 0;               /* take the spare space, but never narrower than its longest word */
+    max-width: 100%;           /* ...unless one word is longer than the whole box */
+    overflow-wrap: break-word; /* only then is a word broken */
+  }
+  .expense-list li > .money { margin-left: auto; white-space: nowrap; }   /* amount never splits */
   .empty-note { color: var(--muted); margin: 0; flex: 1; }
   .totals { border-top: 2px solid var(--line); padding-top: 8px; margin-top: 8px; }
-  .totals div { display: flex; justify-content: space-between; }
-  .totals strong { font-weight: 700; }
+  /* Spent / Remaining: if the amount won't fit beside the label, it moves
+     down a line in one piece (so "−£111.15" never splits) */
+  .totals div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; }
+  .totals strong { font-weight: 700; white-space: nowrap; margin-left: auto; }
 
   /* Budget box */
   .amount-box {
@@ -94,7 +107,9 @@
   .error:empty { display: none; }
   .invalid { border-color: var(--orange) !important; }   /* box outline when an entry is rejected */
   #desc-counter.over { color: var(--orange); font-weight: 700; }
-  .locked-amount { font-size: 34px; font-weight: 800; margin: 2px 0 18px; }
+  /* The text size is shrunk in the JavaScript (fitText) if the amount is too wide for the box */
+  .budget-card { padding: 14px 12px; }   /* slightly slimmer sides so the amount can be bigger */
+  .locked-amount { font-size: 34px; font-weight: 800; margin: 2px 0 18px; white-space: nowrap; }
   .locked-note { font-size: 13px; color: var(--muted); }
 
   /* Buttons */
@@ -265,7 +280,7 @@
       </section>
 
       <!-- Weekly budget (top right) -->
-      <section class="card" aria-labelledby="budget-title">
+      <section class="card budget-card" aria-labelledby="budget-title">
         <h2 id="budget-title">Weekly budget</h2>
 
         <!-- Shown BEFORE the week starts -->
@@ -274,7 +289,7 @@
             <span>£</span>
             <input id="budget-input" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="Weekly budget in pounds">
           </label>
-          <p class="hint">Enter an amount above £0, e.g. 3.45</p>
+          <p class="hint">Up to £9999.99, e.g. 3.45</p>
           <p class="error" id="budget-error" role="alert"></p>
           <button class="btn btn-primary" id="start-btn">Start week</button>
         </div>
@@ -502,6 +517,10 @@ function checkAmount(text) {
   return { pence };
 }
 
+// Highest weekly budget allowed: £9999.99. SaversGarden is for students and
+// young professionals, who won't budget more than this in a week.
+const MAX_BUDGET = 999999;   // in pence
+
 // ---------- Checking the expense description ----------
 const MAX_DESC = 30;
 // Counts characters properly, even for emoji or accented letters
@@ -610,6 +629,19 @@ function hideNotice() {
   $("notice").hidden = true;
 }
 
+// ---------- Shrinking text to fit ----------
+// Starts at the biggest size and makes the text 1px smaller until it fits
+// its box (so £50.00 stays big, but £150000.00 still fits on one line).
+function fitText(el, biggest, smallest) {
+  el.style.fontSize = biggest + "px";
+  if (el.offsetParent === null) return;   // not on screen, so it can't be measured
+  let size = biggest;
+  while (el.scrollWidth > el.clientWidth && size > smallest) {
+    size -= 1;
+    el.style.fontSize = size + "px";
+  }
+}
+
 // ---------- Drawing a tree (the agreed SVG) ----------
 function treeSVG(width) {
   const height = Math.round(width * 64 / 60);
@@ -637,6 +669,7 @@ function render() {
   $("budget-entry").hidden = cur.started;
   $("budget-locked").hidden = !cur.started;
   $("locked-amount").textContent = money(cur.budget);
+  fitText($("locked-amount"), 34, 16);
 
   // --- Buttons only work once the week has started ---
   $("add-btn").disabled = !cur.started;
@@ -762,6 +795,7 @@ function showScreen(name) {
   $("garden-screen").hidden = name !== "garden";
   window.scrollTo(0, 0);
   updateSliders();   // boxes can only be measured once their screen is showing
+  fitText($("locked-amount"), 34, 16);
   if (name === "garden") {
     $("table-wrap").scrollTop = 0;   // start at the newest week
     $("back-btn").focus();
@@ -799,6 +833,11 @@ $("start-btn").addEventListener("click", () => {
   const check = checkAmount($("budget-input").value);
   if (check.error) {
     showError("budget-input", "budget-error", check.error);
+    return;
+  }
+  // The weekly budget has a maximum (expenses don't – they record real spending)
+  if (check.pence > MAX_BUDGET) {
+    showError("budget-input", "budget-error", "The weekly budget can't be more than " + money(MAX_BUDGET) + ".");
     return;
   }
   clearError("budget-input", "budget-error");
@@ -1017,7 +1056,10 @@ function updateSliders() {
 addSlider($("expense-list"));
 addSlider($("plot"));
 addSlider($("table-wrap"));
-window.addEventListener("resize", updateSliders);
+window.addEventListener("resize", () => {
+  updateSliders();
+  fitText($("locked-amount"), 34, 16);
+});
 
 // ---------- When the page opens: load saved data, then draw ----------
 load();
