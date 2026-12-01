@@ -38,7 +38,9 @@ Other files in this folder:
 3. **Over/under total and weekly history**
    - **Overall total = sum of budgets − sum of spending, across completed weeks only.**
    - Show "Under budget by £X", "Overspent by £X" or "On budget". Never say "saved".
-   - The history lists every completed week: week number, budget, spent, result, and plant (+1 / −1 / 0), newest first.
+   - The history lists every completed week: week number, budget, spent and result, newest first.
+   - **No Plant column** (decided 1 Dec 2026): the Under/Over result already shows whether a plant was gained or lost, and removing it stops large amounts needing sideways scrolling. The result may wrap onto two lines ("Under" / "£8765.43").
+   - **Colours:** Under budget and **On budget are green** (both earn a tree); Over is orange. This applies to the history and the End week pop-up.
 
 ## Rules and decisions (all agreed – don't change without asking)
 - **Money is stored in whole pence** as integers (£3.40 → 340). Convert to £ only for display, always with 2 decimal places. Never add up decimal pounds – 0.1 + 0.2 must not become 0.30000000000000004.

@@ -130,3 +130,4 @@ The app was built in stages, with a git commit after each working step:
 10. Layout fixes: words in "Spent this week" stay whole, and that box was widened so amounts line up with their descriptions
 11. Weekly budget capped at £9999.99, so the locked budget can be shown larger and still fit
 12. "Spent this week" made consistent: each amount sits level with the first line of its description, descriptions wrap between words, and a single word too long for the line is shortened with "…"
+13. Weekly history: Plant column removed (the Under/Over result already shows whether a plant was gained or lost) so large amounts fit without sideways scrolling; "On budget" shown in green because it earns a tree

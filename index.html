@@ -190,13 +190,15 @@
   /* Always the same height (headings + 7 weeks); more weeks scroll inside it */
   .table-wrap { height: 296px; overflow-y: auto; margin-top: 6px; padding-right: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 4px; border-bottom: 1.5px solid #D3CFC4; white-space: nowrap; }
+  th, td { text-align: left; padding: 8px 3px; border-bottom: 1.5px solid #D3CFC4; white-space: nowrap; }
   th {
     position: sticky; top: 0;               /* headings stay fixed while the rows scroll */
     background: var(--card); color: var(--muted); font-weight: 700;
     border-bottom: 2px solid var(--line);
   }
-  td.result { font-weight: 700; }
+  /* The result may wrap between its words ("Under" / "£8765.43") so the table
+     never needs sideways scrolling; amounts themselves never split */
+  td.result { font-weight: 700; white-space: normal; }
   .scroll-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
   /* The hint keeps its space even when hidden, so the box never changes size */
   .scroll-hint.invisible { visibility: hidden; }
@@ -358,7 +360,7 @@
       <div class="table-wrap scroll-area" id="table-wrap">
         <table>
           <thead>
-            <tr><th>Week</th><th>Budget</th><th>Spent</th><th>Result</th><th>Plant</th></tr>
+            <tr><th>Week</th><th>Budget</th><th>Spent</th><th>Result</th></tr>
           </thead>
           <tbody id="history-body"></tbody>
         </table>
@@ -753,7 +755,7 @@ function render() {
 // RENDER: the Garden & History screen
 // =====================================================================
 function renderGardenScreen() {
-  const { plants, changes } = buildGarden(state.weeks);
+  const { plants } = buildGarden(state.weeks);
 
   // --- The garden: one tree per plant, 6 per row, no empty plots ---
   $("plot").innerHTML = plants === 0
@@ -770,20 +772,18 @@ function renderGardenScreen() {
     let result, cls;
     if (diff > 0)      { result = "Under " + money(diff); cls = "under"; }
     else if (diff < 0) { result = "Over " + money(diff);  cls = "over"; }
-    else               { result = "On budget";            cls = ""; }
-    const change = changes[i];
-    const plantText = change > 0 ? "+1" : change < 0 ? "−1" : "0";
+    else               { result = "On budget";            cls = "under"; }   // green: on budget earns a tree
 
+    // (No Plant column: the Under/Over result already shows whether a plant was gained or lost)
     const tr = document.createElement("tr");
     tr.innerHTML = `<td>${i + 1}</td>
       <td class="money">${money(w.budget)}</td>
       <td class="money">${money(w.spent)}</td>
-      <td class="result money ${cls}">${result}</td>
-      <td>${plantText}</td>`;
+      <td class="result money ${cls}">${result}</td>`;
     body.append(tr);
   }
   if (state.weeks.length === 0) {
-    body.innerHTML = `<tr><td colspan="5" style="white-space:normal;color:var(--muted)">No completed weeks yet.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="4" style="white-space:normal;color:var(--muted)">No completed weeks yet.</td></tr>`;
   }
   const n = state.weeks.length;
   $("history-count").textContent = (n === 1 ? "1 week" : n + " weeks") + ", newest first";
@@ -960,6 +960,7 @@ $("end-btn").addEventListener("click", () => {
   const cur = state.current;
   const spent = sum(cur.expenses.map(e => e.amount));
   const r = resultText(cur.budget - spent);
+  if (r.text === "On budget") r.cls = "under";   // green: on budget earns a tree
 
   $("end-budget").textContent = money(cur.budget);
   $("end-spent").textContent = money(spent);
