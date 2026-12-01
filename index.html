@@ -65,7 +65,7 @@
      bigger – the list just scrolls instead. */
   .list-area { position: relative; flex: 1; min-height: 140px; }
   .expense-list {
-    list-style: none; margin: 0; padding: 0 4px 0 0;
+    list-style: none; margin: 0; padding: 0 12px 0 0;   /* room on the right for the slider */
     position: absolute; inset: 0; overflow-y: auto;
   }
   .expense-list li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
@@ -153,21 +153,22 @@
     padding: 6px 0; text-align: left;
   }
   .plot {
-    background: #D9CDB6; border-radius: 16px; padding: 12px 8px;
+    background: #D9CDB6; border-radius: 16px; padding: 12px 14px 12px 8px;
     /* 4 rows of trees tall, then it scrolls */
     height: 268px; overflow-y: auto;
   }
   .plot-grid { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 12px; justify-items: center; }
   .plot .empty-note { text-align: center; padding: 90px 12px 0; }
-  .garden-full { text-align: center; }
+  .garden-full { text-align: center; position: relative; }   /* "relative" lets the slider sit inside it */
   .garden-full .garden-count { margin-top: 10px; }
   .rule-note { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
 
-  .history-card { margin-top: 12px; padding: 14px 12px; }
+  .history-card { margin-top: 12px; padding: 14px 12px; position: relative; }
   .history-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px; }
   .history-head h2 { font-size: 19px; }
   .history-head span { font-size: 14px; color: var(--muted); }
-  .table-wrap { max-height: 282px; overflow-y: auto; margin-top: 6px; }
+  /* Always the same height (headings + 7 weeks); more weeks scroll inside it */
+  .table-wrap { height: 296px; overflow-y: auto; margin-top: 6px; padding-right: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 8px 4px; border-bottom: 1.5px solid #D3CFC4; white-space: nowrap; }
   th {
@@ -177,6 +178,25 @@
   }
   td.result { font-weight: 700; }
   .scroll-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  /* The hint keeps its space even when hidden, so the box never changes size */
+  .scroll-hint.invisible { visibility: hidden; }
+
+  /* ---------- Slim slider that stays visible ----------
+     Macs and phones hide scroll bars until you scroll, and many browsers
+     ignore attempts to restyle them. So the app hides the browser's own
+     bar and draws its own slider (made in the JavaScript below), which
+     appears whenever a box holds more than fits. */
+  .scroll-area { scrollbar-width: none; }                 /* hide the browser's bar (Firefox, Chrome) */
+  .scroll-area::-webkit-scrollbar { display: none; }      /* hide the browser's bar (Safari, older Chrome) */
+  .slider-track {
+    position: absolute; width: 6px; border-radius: 3px;
+    background: rgba(31, 42, 34, 0.10); cursor: pointer;
+  }
+  .slider-thumb {
+    position: absolute; left: 0; width: 100%; border-radius: 3px;
+    background: #8E8A80; cursor: grab; touch-action: none;
+  }
+  .slider-thumb:hover, .slider-thumb.dragging { background: var(--ink); }
   .overall-row {
     display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 16px;
     border-top: 2px solid var(--line); margin-top: 8px; padding: 10px 4px 0;
@@ -236,7 +256,7 @@
         <h2 id="spent-title">Spent this week</h2>
         <div class="list-area">
           <p class="empty-note" id="no-spending">No spending yet. Start the week to log expenses.</p>
-          <ul class="expense-list" id="expense-list"></ul>
+          <ul class="expense-list scroll-area" id="expense-list"></ul>
         </div>
         <div class="totals">
           <div><span>Spent</span><strong class="money" id="spent-total">£0.00</strong></div>
@@ -304,7 +324,7 @@
 
     <!-- The garden: only earned plants, 6 per row -->
     <section class="card garden-full" aria-label="Your garden">
-      <div class="plot" id="plot"></div>
+      <div class="plot scroll-area" id="plot"></div>
       <div class="garden-count" id="garden-count-full">0 plants</div>
       <p class="rule-note">At or under budget earns a plant. Going over removes one.</p>
     </section>
@@ -315,7 +335,7 @@
         <h2 id="history-title">Weekly history</h2>
         <span id="history-count">0 weeks</span>
       </div>
-      <div class="table-wrap" id="table-wrap">
+      <div class="table-wrap scroll-area" id="table-wrap">
         <table>
           <thead>
             <tr><th>Week</th><th>Budget</th><th>Spent</th><th>Result</th><th>Plant</th></tr>
@@ -323,7 +343,7 @@
           <tbody id="history-body"></tbody>
         </table>
       </div>
-      <p class="scroll-hint" id="scroll-hint" hidden>Scroll for earlier weeks</p>
+      <p class="scroll-hint invisible" id="scroll-hint">Scroll for earlier weeks</p>
       <div class="overall-row">
         <span>Overall</span>
         <span id="overall-full">–</span>
@@ -679,6 +699,7 @@ function render() {
   $("garden-count").textContent = countText;
 
   renderGardenScreen();
+  updateSliders();
 }
 
 // =====================================================================
@@ -719,7 +740,7 @@ function renderGardenScreen() {
   }
   const n = state.weeks.length;
   $("history-count").textContent = (n === 1 ? "1 week" : n + " weeks") + ", newest first";
-  $("scroll-hint").hidden = n <= 7;
+  $("scroll-hint").classList.toggle("invisible", n <= 7);
 
   // --- Overall total under the table ---
   const overallEl = $("overall-full");
@@ -740,6 +761,7 @@ function showScreen(name) {
   $("home").hidden = name !== "home";
   $("garden-screen").hidden = name !== "garden";
   window.scrollTo(0, 0);
+  updateSliders();   // boxes can only be measured once their screen is showing
   if (name === "garden") {
     $("table-wrap").scrollTop = 0;   // start at the newest week
     $("back-btn").focus();
@@ -919,6 +941,83 @@ $("end-yes").addEventListener("click", () => {
   render();
   $("budget-input").focus();
 });
+
+// =====================================================================
+// SLIDERS
+// Draws a slim slider beside each scrolling box (Spent this week, the
+// garden and the history table). It only appears when the box holds more
+// than fits. The grey bar shows where you are and can be dragged; clicking
+// the track jumps to that spot.
+// =====================================================================
+const sliders = [];
+
+function addSlider(box) {
+  const track = document.createElement("div");
+  track.className = "slider-track";
+  track.setAttribute("aria-hidden", "true");   // screen readers use normal scrolling
+  const thumb = document.createElement("div");
+  thumb.className = "slider-thumb";
+  track.append(thumb);
+  box.parentElement.append(track);
+  const slider = { box, track, thumb };
+  sliders.push(slider);
+
+  // Move the slider when the box is scrolled (trackpad, mouse wheel or touch)
+  box.addEventListener("scroll", () => updateSlider(slider));
+
+  // Dragging the grey bar scrolls the box
+  let startY = null, startScroll = 0;
+  thumb.addEventListener("pointerdown", (e) => {
+    startY = e.clientY;
+    startScroll = box.scrollTop;
+    thumb.classList.add("dragging");
+    thumb.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  thumb.addEventListener("pointermove", (e) => {
+    if (startY === null) return;
+    const scrollRange = box.scrollHeight - box.clientHeight;
+    const thumbRange = track.clientHeight - thumb.offsetHeight;
+    box.scrollTop = startScroll + (e.clientY - startY) * (scrollRange / thumbRange);
+  });
+  const stopDrag = () => { startY = null; thumb.classList.remove("dragging"); };
+  thumb.addEventListener("pointerup", stopDrag);
+  thumb.addEventListener("pointercancel", stopDrag);
+
+  // Clicking the track jumps to that point
+  track.addEventListener("pointerdown", (e) => {
+    const fraction = (e.clientY - track.getBoundingClientRect().top) / track.clientHeight;
+    box.scrollTop = fraction * (box.scrollHeight - box.clientHeight);
+  });
+}
+
+// Works out whether the slider is needed, and its size and position
+function updateSlider({ box, track, thumb }) {
+  const fits = box.scrollHeight <= box.clientHeight + 1;
+  track.hidden = fits || box.offsetParent === null;   // hide if it all fits, or the box isn't on screen
+  if (track.hidden) return;
+
+  const gap = 4;                                       // small gap above and below
+  track.style.top = (box.offsetTop + gap) + "px";
+  track.style.height = (box.clientHeight - gap * 2) + "px";
+  track.style.left = (box.offsetLeft + box.offsetWidth - 8) + "px";
+
+  // The bar's length shows how much of the list you can see at once
+  const thumbHeight = Math.max(24, track.clientHeight * box.clientHeight / box.scrollHeight);
+  const scrolled = box.scrollTop / (box.scrollHeight - box.clientHeight);
+  thumb.style.height = thumbHeight + "px";
+  thumb.style.top = (track.clientHeight - thumbHeight) * scrolled + "px";
+}
+
+function updateSliders() {
+  sliders.forEach(updateSlider);
+}
+
+addSlider($("expense-list"));
+addSlider($("plot"));
+addSlider($("table-wrap"));
+window.addEventListener("resize", updateSliders);
 
 // ---------- When the page opens: load saved data, then draw ----------
 load();

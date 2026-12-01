@@ -124,3 +124,4 @@ The app was built in stages, with a git commit after each working step:
 6. This README
 7. Renamed from Savertree to Saver Garden (name already used by a financial planning website)
 8. Renamed from Saver Garden to SaversGarden (on the professor's advice)
+9. Layout fixes: the weekly history box and the garden stay one size and scroll, and a slim always-visible slider shows when a box has more than fits (Macs normally hide scroll bars)
