@@ -62,25 +62,30 @@
     gap: 12px;
   }
   .grid > * { min-width: 0; }   /* columns keep their widths, whatever is typed inside */
-  .spent-card { grid-row: span 2; display: flex; flex-direction: column; }
+  .spent-card { grid-row: span 2; display: flex; flex-direction: column; padding: 14px 12px; }   /* slimmer sides = more room for descriptions */
   /* The list area fills whatever space is left in the box. The list itself is
      "absolutely positioned" inside it, so adding expenses never makes the box
      bigger – the list just scrolls instead. */
   .list-area { position: relative; flex: 1; min-height: 140px; }
   .expense-list {
-    list-style: none; margin: 0; padding: 0 12px 0 0;   /* room on the right for the slider */
+    list-style: none; margin: 0; padding: 0 10px 0 0;   /* room on the right for the slider */
     position: absolute; inset: 0; overflow-y: auto;
   }
-  /* Each expense row: description on the left, amount on the right.
-     Descriptions wrap only BETWEEN words. If a word won't fit beside the
-     amount, the amount moves down a line instead of the word being split. */
-  .expense-list li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; padding: 2px 0; }
-  .expense-list .desc {
-    flex: 1 1 0;               /* take the spare space, but never narrower than its longest word */
-    max-width: 100%;           /* ...unless one word is longer than the whole box */
-    overflow-wrap: break-word; /* only then is a word broken */
+  /* Each expense row: description on the left, amount on the right,
+     always level with the FIRST line of the description.
+     - Words wrap onto new lines BETWEEN words ("Snowboarding" / "gear").
+     - A word that is too long to fit on a line by itself is shortened
+       with "…" instead of being split (e.g. "Snowboar…"). */
+  .expense-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;   /* description | amount */
+    column-gap: 6px; align-items: start; padding: 2px 0;
   }
-  .expense-list li > .money { margin-left: auto; white-space: nowrap; }   /* amount never splits */
+  .expense-list .word {
+    display: inline-block; max-width: 100%; vertical-align: top;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;   /* the "…" */
+  }
+  .expense-list li > .money { white-space: nowrap; text-align: right; }   /* amount never splits */
   .empty-note { color: var(--muted); margin: 0; flex: 1; }
   .totals { border-top: 2px solid var(--line); padding-top: 8px; margin-top: 8px; }
   /* Spent / Remaining: if the amount won't fit beside the label, it moves
@@ -683,7 +688,16 @@ function render() {
     const li = document.createElement("li");
     const d = document.createElement("span");
     d.className = "desc";
-    d.textContent = e.desc;           // textContent = shown as plain text, safe
+    d.title = e.desc;                 // full description shows when you hover (on a laptop)
+    // Each word goes in its own box, so a word can be shortened with "…"
+    // on its own while the other words wrap normally.
+    e.desc.split(" ").filter(w => w !== "").forEach((word, i) => {
+      if (i > 0) d.append(" ");
+      const w = document.createElement("span");
+      w.className = "word";
+      w.textContent = word;           // textContent = shown as plain text, safe
+      d.append(w);
+    });
     const a = document.createElement("span");
     a.className = "money";
     a.textContent = money(e.amount);

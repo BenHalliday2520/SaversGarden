@@ -129,3 +129,4 @@ The app was built in stages, with a git commit after each working step:
 9. Layout fixes: the weekly history box and the garden stay one size and scroll, and a slim always-visible slider shows when a box has more than fits (Macs normally hide scroll bars)
 10. Layout fixes: words in "Spent this week" stay whole, and that box was widened so amounts line up with their descriptions
 11. Weekly budget capped at £9999.99, so the locked budget can be shown larger and still fit
+12. "Spent this week" made consistent: each amount sits level with the first line of its description, descriptions wrap between words, and a single word too long for the line is shortened with "…"
