@@ -44,7 +44,7 @@ People who set a weekly spending limit often go over it, because a budget feels 
 | **Plant rule** | Spending **at or under** budget earns a plant. Going over removes your most recent plant. The garden never drops below zero. A week with £0 spent earns a plant. |
 | **Overall total** | Sum of budgets − sum of spending, across **completed weeks only**. Shown as "Under budget by £X", "Overspent by £X" or "On budget". The app never says "saved", because spending less than a budget isn't the same as saving money. |
 | **No editing** | Expenses can't be edited or deleted once confirmed. The "Are you sure?" step is the safeguard. |
-| **Valid amounts** | Must be a number above £0 with no more than 2 decimal places. Blank, 0, negative numbers and text are rejected with a clear message. There is no maximum. |
+| **Valid amounts** | Must be a number above £0 with no more than 2 decimal places. Blank, 0, negative numbers and text are rejected with a clear message. The **weekly budget** can be at most **£9999.99**, since the app is aimed at students and young professionals; expense amounts have no maximum because they record real spending. |
 | **Descriptions** | Required, up to 30 characters. |
 
 ---
@@ -82,6 +82,8 @@ Every test figure from the project plan was checked in the browser.
 | £0.10 + £0.20 against a £0.30 budget | Earns a plant (pence rule) | ✅ |
 | Blank, 0, −5, "abc", 3.456 (budget and expense) | Each rejected with a message | ✅ |
 | 31-character description | Rejected with a message | ✅ |
+| Weekly budget of £10000 | Rejected: "can't be more than £9999.99" | ✅ |
+| Weekly budget of £9999.99 | Accepted and fits in the budget box | ✅ |
 | Close and reopen, including mid-week | Same garden, totals, locked budget and expenses | ✅ |
 | No saved data | Empty garden and a message, no crash | ✅ |
 | More than 7 weeks / more than 5 plants | "Scroll for earlier weeks"; home shows the 5 most recent | ✅ |
@@ -125,3 +127,5 @@ The app was built in stages, with a git commit after each working step:
 7. Renamed from Savertree to Saver Garden (name already used by a financial planning website)
 8. Renamed from Saver Garden to SaversGarden (on the professor's advice)
 9. Layout fixes: the weekly history box and the garden stay one size and scroll, and a slim always-visible slider shows when a box has more than fits (Macs normally hide scroll bars)
+10. Layout fixes: words in "Spent this week" stay whole, and that box was widened so amounts line up with their descriptions
+11. Weekly budget capped at £9999.99, so the locked budget can be shown larger and still fit
