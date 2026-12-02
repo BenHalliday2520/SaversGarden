@@ -82,11 +82,11 @@ Every test figure from the project plan was checked in the browser.
 | £0.10 + £0.20 against a £0.30 budget | Earns a plant (pence rule) | ✅ |
 | Blank, 0, −5, "abc", 3.456 (budget and expense) | Each rejected with a message | ✅ |
 | 31-character description | Rejected with a message | ✅ |
-| Weekly budget of £10000 | Rejected: "can't be more than £9999.99" | ✅ |
+| Weekly budget of £10000 | Rejected: "Budget can't be over £9999.99." shown in place of the hint, box stays the same size | ✅ |
 | Weekly budget of £9999.99 | Accepted and fits in the budget box | ✅ |
 | Close and reopen, including mid-week | Same garden, totals, locked budget and expenses | ✅ |
 | No saved data | Empty garden and a message, no crash | ✅ |
-| More than 7 weeks / more than 5 plants | "Scroll for earlier weeks"; home shows the 5 most recent | ✅ |
+| More than 3 weeks / more than 5 plants | "Scroll for earlier weeks"; home shows the 5 most recent | ✅ |
 | Opened on a laptop and a phone via GitHub Pages | Works on both | ✅ |
 
 ---
@@ -131,3 +131,4 @@ The app was built in stages, with a git commit after each working step:
 11. Weekly budget capped at £9999.99, so the locked budget can be shown larger and still fit
 12. "Spent this week" made consistent: each amount sits level with the first line of its description, descriptions wrap between words, and a single word too long for the line is shortened with "…"
 13. Weekly history: Plant column removed (the Under/Over result already shows whether a plant was gained or lost) so large amounts fit without sideways scrolling; "On budget" shown in green because it earns a tree
+14. Both screens fit on one standard phone screen: tighter spacing, a shorter garden preview on Home, the welcome message inside the empty "Spent this week" box, and on Garden & History the garden shows 3 rows of trees and the history 3 weeks before scrolling

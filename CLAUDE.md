@@ -47,16 +47,18 @@ Other files in this folder:
 - **Input rules** (for the budget and for each expense amount):
   - Must be a number above 0. Reject blank, 0, negative numbers and text.
   - Reject anything with more than 2 decimal places (e.g. 3.456).
-  - Show a £ beside the box and the hint "e.g. 3.45".
-  - **Weekly budget maximum: £9999.99** (decided 1 Dec 2026). SaversGarden is for students and young professionals, who won't budget more than this in a week, and the cap lets the locked budget display at a readable size. Budget hint: "Up to £9999.99, e.g. 3.45".
+  - Show a £ beside the box. Hints: weekly budget – "Please enter your budget for this week, e.g. £50" (decided 2 Dec 2026); expense amount – "e.g. 3.45".
+  - **Weekly budget maximum: £9999.99** (decided 1 Dec 2026). SaversGarden is for students and young professionals, who won't budget more than this in a week, and the cap lets the locked budget display at a readable size. The cap is not shown as a hint; a budget over it is rejected with "Budget can't be over £9999.99."
   - **Expense amounts have no maximum**, because they record real spending.
   - Show a clear message when an entry is rejected; don't crash or silently ignore it.
+  - **Budget box warnings replace the hint in the same space** (decided 2 Dec 2026), so the box never changes size. They use shorter wording to fit: "Please enter your budget, e.g. £50." / "Your budget must be above £0." / "Numbers only, please, e.g. £50." / "Up to 2 decimal places, e.g. £50.25." / "Budget can't be over £9999.99." The Add expense pop-up keeps its longer messages, shown under the box.
 - **Expense description:** required, maximum 30 characters.
 - **No editing or deleting expenses** once confirmed. The "Are you sure?" step is the safeguard.
-- **Saving:** save automatically after **every action** (Start week, each expense added, End week). Load when the app opens. Save both the completed weeks and the current week (budget, whether it has started, its expenses), so closing mid-week loses nothing. If there's no saved data, start with an empty garden and a short message – never crash. No save button.
+- **Saving:** save automatically after **every action** (Start week, each expense added, End week). Load when the app opens. Save both the completed weeks and the current week (budget, whether it has started, its expenses), so closing mid-week loses nothing. If there's no saved data, start with an empty garden and a short message – never crash. (The welcome message is shown inside the empty "Spent this week" box, so it doesn't make Home taller.) No save button.
 - **The garden and all totals are rebuilt from the list of completed weeks** each time, using the plant rule. Don't store the plant count separately.
 - **Pop-ups are custom, not the browser's built-in alert/confirm/prompt.** They sit in the middle of the screen with the rest of the app greyed out behind them, and use the app's own wording and buttons.
 - **Layout:** phone width (390 px). On a laptop, show it as a phone-width column centred in the browser window.
+- **Fits one phone screen** (decided 2 Dec 2026): on a standard iPhone (390 px wide, about 664 px visible in Safari) Home and Garden & History each fit without scrolling the page. Long lists scroll inside their own boxes instead (with the app's own slider). Smaller phones (360 px) may need a short scroll before a week starts.
 - **Disclaimer on every screen:** "SaversGarden is a budgeting aid, not financial advice. Figures are based only on the spending you enter."
 
 ## Screens (see Savertree_prototype.pdf)
@@ -69,9 +71,9 @@ Other files in this folder:
    - Yes adds the expense and returns to Home. Cancel / Cancel expense returns to Home with nothing added.
 4. **End week pop-up:** "Are you sure you want to end the week?", showing budget, spent and result. Buttons Cancel / Yes, end week. Yes ends the week, updates the garden and history, and returns to Home ready for next week's budget.
 5. **Garden & History screen** (opened by tapping the Garden & History box; Back returns Home):
-   - The garden shows only the plants earned, 6 per row, with no empty plots and no upper limit. The area is 4 rows tall, then scrolls.
+   - The garden shows only the plants earned, 6 per row, with no empty plots and no upper limit. The area is 3 rows tall (18 trees), then scrolls (changed from 4 rows on 2 Dec 2026 so the page fits a phone screen).
    - With 0 plants, show "No plants yet. Finish a week at or under budget to grow your first one."
-   - The weekly history table scrolls with its headings fixed. Show "Scroll for earlier weeks" when there are more than 7 weeks.
+   - The weekly history table scrolls with its headings fixed. The box shows 3 weeks; show "Scroll for earlier weeks" when there are more than 3 weeks (changed from 7 on 2 Dec 2026).
    - The overall total sits under the table.
 - **The Garden & History box on Home** previews only the 5 most recent plants, plus the total (e.g. "14 plants · showing your 5 most recent").
 - **Plants are drawn as a leafy tree** (agreed design – match the prototype PDF; don't use emoji). Use this inline SVG for every plant, resized with width/height (about 48 px wide in the full garden, 52 px in the home preview):

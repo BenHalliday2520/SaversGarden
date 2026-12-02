@@ -30,18 +30,18 @@
   .app {
     max-width: 390px;
     margin: 0 auto;
-    padding: 20px 16px 24px;
+    padding: 10px 16px 12px;   /* kept small so each screen fits on one phone screen */
     min-height: 100vh;
   }
   h1 {
     text-align: center;
-    font-size: 34px;
+    font-size: 28px;
     letter-spacing: 0.5px;
-    margin: 4px 0 14px;
-    padding-bottom: 12px;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
     border-bottom: 2px solid var(--ink);
   }
-  h2 { font-size: 17px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
   .money { font-variant-numeric: tabular-nums; }
   .under { color: var(--green); }
   .over  { color: var(--orange); }
@@ -50,7 +50,7 @@
     background: var(--card);
     border: 2px solid var(--ink);
     border-radius: 22px;
-    padding: 14px 16px;
+    padding: 10px 14px;
   }
 
   /* ---------- Home layout (two columns, like the prototype) ---------- */
@@ -59,14 +59,14 @@
     /* Left column ("Spent this week") is wider than the right (budget + Add expense),
        so descriptions and amounts fit on one line more often */
     grid-template-columns: 1.4fr 1fr;
-    gap: 12px;
+    gap: 10px;
   }
   .grid > * { min-width: 0; }   /* columns keep their widths, whatever is typed inside */
-  .spent-card { grid-row: span 2; display: flex; flex-direction: column; padding: 14px 12px; }   /* slimmer sides = more room for descriptions */
+  .spent-card { grid-row: span 2; display: flex; flex-direction: column; padding: 10px 12px; }   /* slimmer sides = more room for descriptions */
   /* The list area fills whatever space is left in the box. The list itself is
      "absolutely positioned" inside it, so adding expenses never makes the box
      bigger – the list just scrolls instead. */
-  .list-area { position: relative; flex: 1; min-height: 140px; }
+  .list-area { position: relative; flex: 1; min-height: 130px; }   /* about 5 expenses before it scrolls */
   .expense-list {
     list-style: none; margin: 0; padding: 0 10px 0 0;   /* room on the right for the slider */
     position: absolute; inset: 0; overflow-y: auto;
@@ -87,7 +87,7 @@
   }
   .expense-list li > .money { white-space: nowrap; text-align: right; }   /* amount never splits */
   .empty-note { color: var(--muted); margin: 0; flex: 1; }
-  .totals { border-top: 2px solid var(--line); padding-top: 8px; margin-top: 8px; }
+  .totals { border-top: 2px solid var(--line); padding-top: 6px; margin-top: 6px; }
   /* Spent / Remaining: if the amount won't fit beside the label, it moves
      down a line in one piece (so "−£111.15" never splits) */
   .totals div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; }
@@ -110,24 +110,29 @@
   .hint { font-size: 13px; color: var(--muted); margin: 6px 0 8px; }
   .error { font-size: 13px; color: var(--orange); font-weight: 600; margin: 4px 0 6px; min-height: 0; }
   .error:empty { display: none; }
+  /* Budget box: hint and warning sit on top of each other in one space.
+     The hidden hint still holds its space, so the box stays the same size. */
+  .msg-slot { display: grid; margin: 4px 0 6px; }
+  .msg-slot > p { grid-area: 1 / 1; margin: 0; }
+  .msg-slot > .hint.is-hidden { visibility: hidden; }
   .invalid { border-color: var(--orange) !important; }   /* box outline when an entry is rejected */
   #desc-counter.over { color: var(--orange); font-weight: 700; }
   /* The text size is shrunk in the JavaScript (fitText) if the amount is too wide for the box */
-  .budget-card { padding: 14px 12px; }   /* slightly slimmer sides so the amount can be bigger */
-  .locked-amount { font-size: 34px; font-weight: 800; margin: 2px 0 18px; white-space: nowrap; }
+  .budget-card { padding: 10px 12px; }   /* slightly slimmer sides so the amount can be bigger */
+  .locked-amount { font-size: 34px; font-weight: 800; margin: 2px 0 8px; white-space: nowrap; }
   .locked-note { font-size: 13px; color: var(--muted); }
 
   /* Buttons */
   button { font: inherit; cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   .btn {
-    width: 100%; border-radius: 14px; padding: 12px; font-weight: 700; font-size: 16px;
+    width: 100%; border-radius: 14px; padding: 9px; font-weight: 700; font-size: 16px;
     border: 2px solid var(--ink); background: var(--white); color: var(--ink);
   }
   .btn-primary { background: var(--green); border-color: var(--green); color: var(--white); }
   .add-btn {
     border-radius: 22px; border: 2px solid var(--green); background: var(--white);
-    color: var(--green); font-weight: 700; font-size: 17px; padding: 14px 8px;
+    color: var(--green); font-weight: 700; font-size: 17px; padding: 10px 8px;
   }
   .add-btn small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
   /* Greyed-out look for Add expense / End week before the week starts */
@@ -135,20 +140,20 @@
     background: transparent; border: 2px dashed #8E8A80; color: var(--muted);
   }
 
-  .row2 { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-top: 12px; }
-  .overall-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; }
+  .row2 { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-top: 10px; }
+  .overall-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; }
   .overall-card .label { font-weight: 700; font-size: 15px; }
   .overall-card .value { font-weight: 700; font-size: 15px; text-align: right; }
   .end-btn {
-    width: 92px; height: 92px; border-radius: 50%;
+    width: 76px; height: 76px; border-radius: 50%;
     border: 2px solid var(--ink); background: var(--ink); color: var(--white);
     font-weight: 700; font-size: 15px;
   }
 
   /* Garden & History box on Home */
-  .garden-box { margin-top: 12px; text-align: center; padding: 18px 16px; }
-  .garden-box h2 { font-size: 20px; }
-  .preview { display: flex; justify-content: center; gap: 4px; min-height: 90px; align-items: center; margin: 14px 0; }
+  .garden-box { margin-top: 10px; text-align: center; padding: 10px 14px; }
+  .garden-box h2 { font-size: 18px; margin-bottom: 2px; }
+  .preview { display: flex; justify-content: center; gap: 4px; min-height: 58px; align-items: center; margin: 2px 0 4px; }
   .preview .empty-note { flex: 1; max-width: 280px; }  /* use the box's width, not one word per line */
   .garden-count { font-weight: 700; }
   .garden-tap { font-size: 14px; color: var(--muted); }
@@ -159,13 +164,13 @@
   /* Message shown when there's no saved data (or saving isn't possible) */
   .notice {
     background: var(--white); border: 2px solid #D3CFC4; border-radius: 14px;
-    padding: 10px 14px; margin: 0 0 12px; font-size: 14px; color: var(--muted);
+    padding: 8px 12px; margin: 0 0 10px; font-size: 14px; color: var(--muted);
   }
 
   /* ---------- Garden & History screen ---------- */
   .screen-head {
     display: flex; gap: 22px; align-items: center;
-    margin: 4px 0 14px; padding-bottom: 12px; border-bottom: 2px solid var(--ink);
+    margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--ink);
   }
   .screen-head h1 { border: none; margin: 0; padding: 0; font-size: 24px; }
   .back-btn {
@@ -173,24 +178,24 @@
     padding: 6px 0; text-align: left;
   }
   .plot {
-    background: #D9CDB6; border-radius: 16px; padding: 12px 14px 12px 8px;
-    /* 4 rows of trees tall, then it scrolls */
-    height: 268px; overflow-y: auto;
+    background: #D9CDB6; border-radius: 16px; padding: 8px 14px 8px 8px;
+    /* 3 rows of trees tall (18 trees), then it scrolls */
+    height: 189px; overflow-y: auto;
   }
-  .plot-grid { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 12px; justify-items: center; }
-  .plot .empty-note { text-align: center; padding: 90px 12px 0; }
+  .plot-grid { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 10px; justify-items: center; }
+  .plot .empty-note { text-align: center; padding: 60px 12px 0; }
   .garden-full { text-align: center; position: relative; }   /* "relative" lets the slider sit inside it */
-  .garden-full .garden-count { margin-top: 10px; }
-  .rule-note { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+  .garden-full .garden-count { margin-top: 6px; }
+  .rule-note { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
 
-  .history-card { margin-top: 12px; padding: 14px 12px; position: relative; }
+  .history-card { margin-top: 10px; padding: 10px 12px; position: relative; }
   .history-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px; }
   .history-head h2 { font-size: 19px; }
   .history-head span { font-size: 14px; color: var(--muted); }
-  /* Always the same height (headings + 7 weeks); more weeks scroll inside it */
-  .table-wrap { height: 296px; overflow-y: auto; margin-top: 6px; padding-right: 12px; }
+  /* Always the same height (headings + 3 weeks, so the page fits a phone screen); more weeks scroll inside it */
+  .table-wrap { height: 132px; overflow-y: auto; margin-top: 6px; padding-right: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 3px; border-bottom: 1.5px solid #D3CFC4; white-space: nowrap; }
+  th, td { text-align: left; padding: 6px 3px; border-bottom: 1.5px solid #D3CFC4; white-space: nowrap; }
   th {
     position: sticky; top: 0;               /* headings stay fixed while the rows scroll */
     background: var(--card); color: var(--muted); font-weight: 700;
@@ -199,7 +204,7 @@
   /* The result may wrap between its words ("Under" / "£8765.43") so the table
      never needs sideways scrolling; amounts themselves never split */
   td.result { font-weight: 700; white-space: normal; }
-  .scroll-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .scroll-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 4px 0 0; }
   /* The hint keeps its space even when hidden, so the box never changes size */
   .scroll-hint.invisible { visibility: hidden; }
 
@@ -221,11 +226,11 @@
   .slider-thumb:hover, .slider-thumb.dragging { background: var(--ink); }
   .overall-row {
     display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 16px;
-    border-top: 2px solid var(--line); margin-top: 8px; padding: 10px 4px 0;
+    border-top: 2px solid var(--line); margin-top: 6px; padding: 8px 4px 0;
   }
   .overall-row span:last-child { text-align: right; }
 
-  .disclaimer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 16px; }
+  .disclaimer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 10px; }
 
   /* ---------- Custom pop-ups (not the browser's built-in alert) ---------- */
   .overlay {
@@ -296,8 +301,11 @@
             <span>£</span>
             <input id="budget-input" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="Weekly budget in pounds">
           </label>
-          <p class="hint">Up to £9999.99, e.g. 3.45</p>
-          <p class="error" id="budget-error" role="alert"></p>
+          <!-- The hint and any warning share one space, so the box never changes size -->
+          <div class="msg-slot">
+            <p class="hint" id="budget-hint">Please enter your budget for this week, e.g. £50</p>
+            <p class="error" id="budget-error" role="alert"></p>
+          </div>
           <button class="btn btn-primary" id="start-btn">Start week</button>
         </div>
 
@@ -492,34 +500,34 @@ function checkAmount(text) {
 
   // 1. Blank
   if (t === "") {
-    return { error: "Please enter an amount, e.g. 3.45." };
+    return { error: "Please enter an amount, e.g. 3.45.", code: "blank" };
   }
   // 2. Negative numbers
   if (t.startsWith("-") || t.startsWith("−")) {
-    return { error: "The amount must be above £0. Negative amounts aren't allowed." };
+    return { error: "The amount must be above £0. Negative amounts aren't allowed.", code: "notAboveZero" };
   }
   // 3. Anything that isn't digits with an optional decimal point (e.g. "abc", "1,000", "5a")
   //    The pattern means: some digits, then optionally "." and more digits.
   const match = /^(\d*)(?:\.(\d*))?$/.exec(t);
   if (!match || (match[1] === "" && (match[2] || "") === "")) {
-    return { error: "Please enter numbers only, e.g. 3.45." };
+    return { error: "Please enter numbers only, e.g. 3.45.", code: "notNumber" };
   }
   const pounds = match[1] || "0";
   const decimals = match[2] || "";
   // 4. More than 2 decimal places (e.g. 3.456)
   if (decimals.length > 2) {
-    return { error: "Please use no more than 2 decimal places, e.g. 3.45." };
+    return { error: "Please use no more than 2 decimal places, e.g. 3.45.", code: "decimals" };
   }
   // Work out whole pence: pounds × 100 + the pence digits ("4" -> 40, "45" -> 45)
   const pence = Number(pounds) * 100 + Number((decimals + "00").slice(0, 2));
   // 5. Zero (e.g. "0", "0.00")
   if (pence === 0) {
-    return { error: "The amount must be above £0." };
+    return { error: "The amount must be above £0.", code: "notAboveZero" };
   }
   // There's no maximum amount – this only stops numbers so huge the
   // computer can't add them up exactly (over about £90 trillion).
   if (!Number.isSafeInteger(pence)) {
-    return { error: "That number is too large for SaversGarden to add up accurately." };
+    return { error: "That number is too large for SaversGarden to add up accurately.", code: "tooBig" };
   }
   return { pence };
 }
@@ -527,6 +535,20 @@ function checkAmount(text) {
 // Highest weekly budget allowed: £9999.99. SaversGarden is for students and
 // young professionals, who won't budget more than this in a week.
 const MAX_BUDGET = 999999;   // in pence
+
+// How many weeks the history box shows before it scrolls (and shows "Scroll for earlier weeks")
+const WEEKS_SHOWN = 3;
+
+// Shorter warnings for the narrow budget box, so each fits in the hint's space
+// (the Add expense pop-up keeps the longer wording from checkAmount)
+const BUDGET_MESSAGES = {
+  blank:        "Please enter your budget, e.g. £50.",
+  notAboveZero: "Your budget must be above £0.",
+  notNumber:    "Numbers only, please, e.g. £50.",
+  decimals:     "Up to 2 decimal places, e.g. £50.25.",
+  tooBig:       "Budget can't be over £9999.99.",
+  overMax:      "Budget can't be over £9999.99."
+};
 
 // ---------- Checking the expense description ----------
 const MAX_DESC = 30;
@@ -603,6 +625,9 @@ function looksValid(data) {
   return weeksOk && currentOk;
 }
 
+// True when the app opens with no saved data (used for the welcome message)
+let firstVisit = false;
+
 // Runs once when the app opens. Never crashes: if anything is missing
 // or unreadable, it starts with an empty garden and shows a message.
 function load() {
@@ -614,7 +639,9 @@ function load() {
     return;
   }
   if (text === null) {
-    showNotice("Welcome to SaversGarden! Your garden is empty. Enter a weekly budget and press Start week to begin.");
+    // First visit: the welcome is shown inside the empty "Spent this week" box
+    // (so it doesn't make the page taller than a phone screen)
+    firstVisit = true;
     return;
   }
   try {
@@ -707,9 +734,13 @@ function render() {
     list.append(li);
   }
   $("no-spending").hidden = cur.expenses.length > 0;
-  $("no-spending").textContent = cur.started
-    ? "No spending yet. Tap Add expense to log something."
-    : "No spending yet. Start the week to log expenses.";
+  if (cur.started) {
+    $("no-spending").textContent = "No spending yet. Tap Add expense to log something.";
+  } else if (firstVisit) {
+    $("no-spending").textContent = "Welcome to SaversGarden! Your garden is empty. Enter a weekly budget and press Start week to begin.";
+  } else {
+    $("no-spending").textContent = "No spending yet. Start the week to log expenses.";
+  }
 
   // --- Spent and Remaining ---
   $("spent-total").textContent = money(spent);
@@ -787,7 +818,7 @@ function renderGardenScreen() {
   }
   const n = state.weeks.length;
   $("history-count").textContent = (n === 1 ? "1 week" : n + " weeks") + ", newest first";
-  $("scroll-hint").classList.toggle("invisible", n <= 7);
+  $("scroll-hint").classList.toggle("invisible", n <= WEEKS_SHOWN);
 
   // --- Overall total under the table ---
   const overallEl = $("overall-full");
@@ -830,11 +861,14 @@ function showError(inputId, errorId, message) {
   $(inputId).closest(".amount-box, .text-box")?.classList.add("invalid");
   $(inputId).setAttribute("aria-invalid", "true");
   $(inputId).focus();
+  // In the budget box the warning takes the hint's place, so the box doesn't get longer
+  if (inputId === "budget-input") $("budget-hint").classList.add("is-hidden");
 }
 function clearError(inputId, errorId) {
   $(errorId).textContent = "";
   $(inputId).closest(".amount-box, .text-box")?.classList.remove("invalid");
   $(inputId).removeAttribute("aria-invalid");
+  if (inputId === "budget-input") $("budget-hint").classList.remove("is-hidden");   // hint comes back
 }
 // The message disappears as soon as you start correcting the entry
 $("budget-input").addEventListener("input", () => clearError("budget-input", "budget-error"));
@@ -846,18 +880,19 @@ $("amount-input").addEventListener("input", () => clearError("amount-input", "am
 $("start-btn").addEventListener("click", () => {
   const check = checkAmount($("budget-input").value);
   if (check.error) {
-    showError("budget-input", "budget-error", check.error);
+    showError("budget-input", "budget-error", BUDGET_MESSAGES[check.code]);
     return;
   }
   // The weekly budget has a maximum (expenses don't – they record real spending)
   if (check.pence > MAX_BUDGET) {
-    showError("budget-input", "budget-error", "The weekly budget can't be more than " + money(MAX_BUDGET) + ".");
+    showError("budget-input", "budget-error", BUDGET_MESSAGES.overMax);
     return;
   }
   clearError("budget-input", "budget-error");
   state.current = { started: true, budget: check.pence, expenses: [] };
   $("budget-input").value = "";
   hideNotice();
+  firstVisit = false;   // the welcome isn't needed any more
   save();
   render();
 });
